@@ -1,0 +1,62 @@
+# Enterprise AI Platform - Central Model Gateway Routing Configuration
+models:
+  gemini-1.5-pro:
+    provider: "google"
+    api_key_env_var: "GEMINI_API_KEY"
+    context_window: 2097152
+    max_output_tokens: 8192
+    pricing:
+      input_per_1k: 0.007
+      output_per_1k: 0.021
+    capabilities: ["multi_modal", "large_context", "structured_output"]
+    fallback: "claude-3-5-sonnet"
+
+  gemini-1.5-flash:
+    provider: "google"
+    api_key_env_var: "GEMINI_API_KEY"
+    context_window: 1048576
+    max_output_tokens: 8192
+    pricing:
+      input_per_1k: 0.00035
+      output_per_1k: 0.00105
+    capabilities: ["high_speed", "multi_modal"]
+    fallback: "llama-3-70b-instruct"
+
+  claude-3-5-sonnet:
+    provider: "anthropic"
+    api_key_env_var: "ANTHROPIC_API_KEY"
+    context_window: 200000
+    max_output_tokens: 4096
+    pricing:
+      input_per_1k: 0.003
+      output_per_1k: 0.015
+    capabilities: ["complex_reasoning", "code_generation"]
+    fallback: "gpt-4o"
+
+  gpt-4o:
+    provider: "openai"
+    api_key_env_var: "OPENAI_API_KEY"
+    context_window: 128000
+    max_output_tokens: 4096
+    pricing:
+      input_per_1k: 0.005
+      output_per_1k: 0.015
+    capabilities: ["general_purpose", "function_calling"]
+    fallback: "gemini-1.5-pro"
+
+  llama-3-70b-instruct:
+    provider: "groq"
+    api_key_env_var: "GROQ_API_KEY"
+    context_window: 8192
+    max_output_tokens: 2048
+    pricing:
+      input_per_1k: 0.00059
+      output_per_1k: 0.00079
+    capabilities: ["open_source", "ultra_low_latency"]
+    fallback: "gemini-1.5-flash"
+
+default_routing:
+  reasoning_tasks: "gemini-1.5-pro"
+  code_generation_tasks: "claude-3-5-sonnet"
+  extraction_tasks: "gemini-1.5-flash"
+  embedding_tasks: "text-embedding-004"

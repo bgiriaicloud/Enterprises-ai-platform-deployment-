@@ -1,0 +1,58 @@
+# Enterprise AI Platform - Production Configuration
+app:
+  name: "enterprise-ai-platform"
+  environment: "production"
+  debug: false
+  host: "0.0.0.0"
+  port: 8000
+  workers: 8
+
+api:
+  prefix: "/api/v1"
+  rate_limit:
+    requests_per_minute: 1000
+    burst: 100
+  cors:
+    allow_origins: ["https://platform.enterprise.ai", "https://admin.enterprise.ai"]
+    allow_methods: ["GET", "POST", "PUT"]
+    allow_headers: ["Content-Type", "Authorization"]
+
+auth:
+  algorithm: "HS256"
+  access_token_expire_minutes: 15
+  token_url: "/api/v1/auth/token"
+
+database:
+  postgres:
+    url: "postgresql+asyncpg://prod_app_user:prod_super_secure_vault_secret@postgres-prod.internal:5432/enterprise_ai_prod"
+    pool_size: 50
+    max_overflow: 50
+  redis:
+    url: "redis://redis-cluster-prod.internal:6379/0"
+    pool_size: 30
+  chromadb:
+    host: "chromadb-cluster-prod.internal"
+    port: 8000
+    collection_name: "enterprise_knowledge_prod"
+  s3:
+    bucket_name: "enterprise-ai-artifacts-production"
+    endpoint_url: null
+    region: "us-east-1"
+
+telemetry:
+  service_name: "enterprise-ai-platform-prod"
+  logging:
+    level: "INFO"
+    format: "structured"
+  tracing:
+    enabled: true
+    otlp_endpoint: "http://otel-collector-prod.internal:4317"
+  metrics:
+    enabled: true
+    prometheus_port: 8000
+
+gateway:
+  default_model: "gemini-1.5-pro"
+  fallback_model: "claude-3-5-sonnet"
+  timeout_seconds: 120
+  max_retries: 5

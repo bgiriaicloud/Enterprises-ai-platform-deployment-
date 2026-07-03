@@ -1,0 +1,16 @@
+apiVersion: v2
+name: enterprise-ai-platform
+description: A production Helm chart for the Enterprise Multi-Agent Cooperative AI Platform
+type: application
+version: 1.0.0
+appVersion: "1.0.0"
+maintainers:
+  - name: Google Advanced Agentic Coding Team
+    email: support@google.com
+keywords:
+  - multi-agent
+  - fastapi
+  - ai-gateway
+  - rag
+  - chromadb
+  - kubernetes

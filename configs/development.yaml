@@ -1,0 +1,58 @@
+# Enterprise AI Platform - Development Configuration
+app:
+  name: "enterprise-ai-platform"
+  environment: "development"
+  debug: true
+  host: "0.0.0.0"
+  port: 8000
+  workers: 2
+
+api:
+  prefix: "/api/v1"
+  rate_limit:
+    requests_per_minute: 100
+    burst: 20
+  cors:
+    allow_origins: ["http://localhost:3000", "http://localhost:8000"]
+    allow_methods: ["*"]
+    allow_headers: ["*"]
+
+auth:
+  algorithm: "HS256"
+  access_token_expire_minutes: 60
+  token_url: "/api/v1/auth/token"
+
+database:
+  postgres:
+    url: "postgresql+asyncpg://postgres:postgres@localhost:5432/enterprise_ai_dev"
+    pool_size: 10
+    max_overflow: 20
+  redis:
+    url: "redis://localhost:6379/0"
+    pool_size: 5
+  chromadb:
+    host: "localhost"
+    port: 8001
+    collection_name: "enterprise_knowledge_dev"
+  s3:
+    bucket_name: "enterprise-ai-artifacts-dev"
+    endpoint_url: "http://localhost:9000"
+    region: "us-east-1"
+
+telemetry:
+  service_name: "enterprise-ai-platform-dev"
+  logging:
+    level: "DEBUG"
+    format: "structured" # text or structured (JSON)
+  tracing:
+    enabled: false
+    otlp_endpoint: "http://localhost:4317"
+  metrics:
+    enabled: true
+    prometheus_port: 9090
+
+gateway:
+  default_model: "gemini-1.5-pro"
+  fallback_model: "gemini-1.5-flash"
+  timeout_seconds: 60
+  max_retries: 3

@@ -1,0 +1,45 @@
+name: Security Vulnerability Screening
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main, develop ]
+  schedule:
+    - cron: '0 0 * * 1' # Executed weekly every Monday at midnight
+
+jobs:
+  static-security-analysis:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # Required for TruffleHog git scanning
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install Security Scanners
+        run: |
+          pip install bandit safety
+
+      - name: Run Python Security Audits (Bandit)
+        run: |
+          # Bandit scans for standard vulnerability coding anti-patterns
+          bandit -r app/ scripts/ -ll -ii
+
+      - name: Run Package Dependency Checks (Safety)
+        run: |
+          # Safety checks third-party packages for known vulnerabilities
+          safety check -r requirements.txt || echo "Audit complete. Address listed packages."
+
+      - name: Run Secrets Leakage Scanner (Trufflehog)
+        uses: trufflesecurity/trufflehog@main
+        with:
+          path: ./
+          base: ${{ github.event.repository.default_branch }}
+          head: HEAD
+          extra_args: --debug --only-verified

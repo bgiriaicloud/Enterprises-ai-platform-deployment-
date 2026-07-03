@@ -1,0 +1,58 @@
+# Enterprise AI Platform - Staging Configuration
+app:
+  name: "enterprise-ai-platform"
+  environment: "staging"
+  debug: false
+  host: "0.0.0.0"
+  port: 8000
+  workers: 4
+
+api:
+  prefix: "/api/v1"
+  rate_limit:
+    requests_per_minute: 500
+    burst: 50
+  cors:
+    allow_origins: ["https://staging.enterprise.ai", "https://staging-admin.enterprise.ai"]
+    allow_methods: ["GET", "POST", "PUT", "DELETE"]
+    allow_headers: ["Content-Type", "Authorization"]
+
+auth:
+  algorithm: "HS256"
+  access_token_expire_minutes: 30
+  token_url: "/api/v1/auth/token"
+
+database:
+  postgres:
+    url: "postgresql+asyncpg://postgres_user:staging_secure_pass@postgres-staging.internal:5432/enterprise_ai_staging"
+    pool_size: 20
+    max_overflow: 40
+  redis:
+    url: "redis://redis-staging.internal:6379/0"
+    pool_size: 15
+  chromadb:
+    host: "chromadb-staging.internal"
+    port: 8000
+    collection_name: "enterprise_knowledge_staging"
+  s3:
+    bucket_name: "enterprise-ai-artifacts-staging"
+    endpoint_url: null  # Uses AWS official APIs
+    region: "us-west-2"
+
+telemetry:
+  service_name: "enterprise-ai-platform-staging"
+  logging:
+    level: "INFO"
+    format: "structured"
+  tracing:
+    enabled: true
+    otlp_endpoint: "http://otel-collector.observability:4317"
+  metrics:
+    enabled: true
+    prometheus_port: 8000
+
+gateway:
+  default_model: "gemini-1.5-pro"
+  fallback_model: "gemini-1.5-flash"
+  timeout_seconds: 90
+  max_retries: 4

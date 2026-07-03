@@ -1,0 +1,98 @@
+# Default values for enterprise-ai-platform.
+# This is a YAML-formatted file.
+
+replicaCount: 3
+
+image:
+  repository: enterprise-ai-platform/api
+  pullPolicy: IfNotPresent
+  # Overrides the image tag whose default is the chart appVersion.
+  tag: "latest"
+
+imagePullSecrets: []
+nameOverride: ""
+fullnameOverride: "enterprise-ai-platform"
+
+serviceAccount:
+  create: true
+  annotations: {}
+  name: "enterprise-ai-sa"
+
+podAnnotations: {}
+
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 10001
+  fsGroup: 20001
+  seccompProfile:
+    type: RuntimeDefault
+
+securityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  capabilities:
+    drop:
+    - ALL
+
+service:
+  type: ClusterIP
+  port: 80
+
+ingress:
+  enabled: true
+  className: "nginx"
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/proxy-body-size: "50m"
+  hosts:
+    - host: api.enterprise.ai
+      paths:
+        - path: /
+          pathType: Prefix
+  tls:
+    - secretName: enterprise-ai-tls
+      hosts:
+        - api.enterprise.ai
+
+resources:
+  requests:
+    cpu: 1000m
+    memory: 2Gi
+  limits:
+    cpu: 2000m
+    memory: 4Gi
+
+autoscaling:
+  enabled: true
+  minReplicas: 3
+  maxReplicas: 10
+  targetCPUUtilizationPercentage: 75
+  targetMemoryUtilizationPercentage: 80
+
+nodeSelector: {}
+tolerations: []
+affinity: {}
+
+config:
+  appEnv: "production"
+  logLevel: "INFO"
+  workers: "8"
+  dbPoolSize: "30"
+  dbMaxOverflow: "30"
+  redisUrl: "redis://redis-master:6379/0"
+  chromaHost: "chromadb"
+  chromaPort: "8000"
+  chromaCollection: "enterprise_knowledge_prod"
+  s3BucketName: "enterprise-ai-artifacts-production"
+  s3Region: "us-east-1"
+  defaultModel: "gemini-1.5-pro"
+  fallbackModel: "claude-3-5-sonnet"
+  telemetryEnabled: "true"
+  otelExporterOtlpEndpoint: "http://otel-collector.observability:4317"
+
+secrets:
+  postgresPassword: "change_me_or_bind_vault"
+  jwtSecretKey: "change_me_with_openssl_rand_base64_32"
+  geminiApiKey: ""
+  anthropicApiKey: ""
+  openaiApiKey: ""
